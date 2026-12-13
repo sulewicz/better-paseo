@@ -238,7 +238,7 @@ function readKey(store: PreferenceStorage | undefined, key: string, previous: st
 }
 
 export const DEFAULT_PREFERENCES: Readonly<EnhancerPreferences> = {
-  autoUpdateCheck: true,
+  autoUpdateCheck: false,
   accent: "host",
   uiFont: "host",
   inlineCodeColor: "grey",

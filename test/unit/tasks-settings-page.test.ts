@@ -1035,9 +1035,9 @@ it.each(["1.0.1", "1.0.0"])("does not offer an update when the directory version
   ]);
   expect(r.root.findAll((node) => node.props.accessibilityLabel === "Copy update command")).toHaveLength(0);
   const toggle = byLabel(r, "Automatically check for updates");
-  expect(toggle.props.accessibilityState.checked).toBe(true);
+  expect(toggle.props.accessibilityState.checked).toBe(false);
   act(() => toggle.props.onPress());
-  expect(byLabel(r, "Automatically check for updates").props.accessibilityState.checked).toBe(false);
+  expect(byLabel(r, "Automatically check for updates").props.accessibilityState.checked).toBe(true);
   act(() => r.unmount());
 });
 
