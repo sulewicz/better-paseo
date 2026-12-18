@@ -174,6 +174,8 @@ export interface ExtendedThemeTokens {
    * colours; see `rowTone` in `disclosure-header.tsx`.
    */
   row: {
+    /** Alternating rows in previews, work steps and tables. */
+    stripe: string;
     /** Translucent highlight over both plain and striped row backgrounds. */
     hover: string;
     /** Command, path, verb: `foregroundMuted`. */
@@ -325,6 +327,7 @@ export function mixBorder(border: string, tint: string, t: number): string {
 /** Prose link blue on a light and a dark surface. */
 const LINK_BLUE_LIGHT = "#2F5FB3";
 const LINK_BLUE_DARK = "#7AA7F5";
+export const DARK_FAVICON_PLATE = "#B4B8BD";
 
 /** Selected text's blue: #1C76F2, at 0.2 over white #D2E4FC. */
 const TEXT_SELECTION_BLUE = "#1C76F2";
@@ -443,6 +446,7 @@ export function buildThemeTokens(
     borderSubtle,
 
     row: {
+      stripe: withAlpha(fg, isDark ? 0.045 : 0.04),
       hover: withAlpha(fg, isDark ? 0.08 : 0.06),
       target: colors.foregroundMuted,
       targetActive: mix(colors.foregroundMuted, fg, 0.5),
@@ -524,7 +528,7 @@ export function useThemeTokens(
 
 function sameButZoom(a: EnhancerPreferences, b: EnhancerPreferences): boolean {
   for (const key of Object.keys(b) as Array<keyof EnhancerPreferences>) {
-    if (key !== "detailsFontSize" && a[key] !== b[key]) return false;
+    if (key !== "detailsZoomPercent" && a[key] !== b[key]) return false;
   }
   return Object.keys(a).length === Object.keys(b).length;
 }

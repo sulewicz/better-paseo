@@ -30,6 +30,12 @@ export interface MarkdownViewProps {
   text: string;
   /** Interpret structured directives in an assistant reply. */
   codexDirectives?: boolean;
+  /**
+   * An assistant reply, from any provider: the Feishu bridge's markup in it is
+   * drawn (an opening turn phase tag as a status chip, a `feishu-decision`
+   * block as a card). User messages and other prose leave it as written.
+   */
+  assistantReply?: boolean;
   /** Optional inline decoration, leaving Markdown layout and parsing intact. */
   renderText?(text: string): React.ReactNode;
   /** False for a continuation row of the same reply. */
@@ -54,6 +60,8 @@ export interface MarkdownViewProps {
   quiet?: boolean;
   /** Warning displays system/API error replies in a tinted card. */
   tone?: MarkdownTextTone;
+  /** Extra trailing padding inside a warning card to clear an overlaid corner action. */
+  warningActionInset?: number;
   /** Whether native double-tap block selection is enabled. */
   blockSelection?: boolean;
   replyGutter?: number;
@@ -99,6 +107,7 @@ function split(text: string, cache: BlockCache, streaming: boolean, codex: boole
 export function MarkdownView({
   text,
   codexDirectives = false,
+  assistantReply = false,
   renderText,
   firstBlock = true,
   openingRuleMargin = 0,
@@ -110,6 +119,7 @@ export function MarkdownView({
   compact = false,
   quiet = false,
   tone = "default",
+  warningActionInset,
   blockSelection = true,
   replyGutter,
   replyProseAction,
@@ -179,6 +189,7 @@ export function MarkdownView({
       collapseCode,
       plainProse,
       codexDirectives,
+      assistantReply,
       blockSelection,
       replyGutter,
       onRevealPath,
@@ -186,7 +197,7 @@ export function MarkdownView({
       renderText,
       links,
     }),
-    [styles, tokens, metrics, variant, collapseCode, plainProse, codexDirectives, blockSelection, replyGutter, onRevealPath, imagePaths, renderText, links],
+    [styles, tokens, metrics, variant, collapseCode, plainProse, codexDirectives, assistantReply, blockSelection, replyGutter, onRevealPath, imagePaths, renderText, links],
   );
 
   // A streamed chunk changes the tail and leaves every block before it as it
@@ -250,7 +261,11 @@ export function MarkdownView({
       ref={web && scope ? bindScope : undefined}
       {...(web ? null : blockSelection ? markdownTapProps : tableTapProps)}
       {...(scopeData ? surfaceProps(surface, { dataSet: scopeData } as never) : surface)}
-      style={[styles.root, !firstBlock && { paddingTop: listContinuation ? metrics.itemGap : metrics.blockGap }]}
+      style={[
+        styles.root,
+        tone === "warning" && warningActionInset !== undefined && { paddingRight: warningActionInset },
+        !firstBlock && { paddingTop: listContinuation ? metrics.itemGap : metrics.blockGap },
+      ]}
     >
       {nodes}
     </View>

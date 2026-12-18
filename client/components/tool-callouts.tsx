@@ -17,6 +17,7 @@ import { ToolOutput, DiffPreview } from "./tool-output";
 import { ImageMeta, ImagePreview } from "./image-preview";
 import { formatImageBytes } from "./image-format";
 import { ImageViewer } from "./image-viewer";
+import { useShownImageUri } from "./shown-image-uri";
 import { GitHubBody } from "./github-body";
 import { MarkdownView } from "./markdown/markdown-view";
 import { ReasoningSections } from "./reasoning-trace";
@@ -411,11 +412,13 @@ function ToolCalloutContent({
     setViewerWanted(false);
     toast.error(imageFile?.error ?? "The image could not be read.");
   }, [unreadable, imageFile, toast]);
-  const viewer = viewerWanted && imageFile?.dataUri ? (
+  // Made only while the viewer is open: the card it opens from may be in a closed panel.
+  const viewerUri = useShownImageUri(viewerWanted ? imageFile?.dataUri ?? undefined : undefined);
+  const viewer = viewerWanted && viewerUri && imageFile ? (
     <ImageViewer
       open={viewerWanted}
       onClose={closeViewer}
-      uri={imageFile.dataUri}
+      uri={viewerUri}
       width={imageFile.width}
       height={imageFile.height}
       label={filePath ?? ""}
@@ -769,7 +772,7 @@ function GroupedPreview({ calls, resolvePath, path, onViewImage, ...rest }: Grou
 
 function FileTitlePath(props: React.ComponentProps<typeof PathText>) {
   const { tokens, path } = props;
-  const open = useFilePreview({ tokens, variant: "document", metrics: { bodySize: blockProseBase(tokens.typography) } }, path);
+  const open = useFilePreview({ tokens }, path);
   const { copy } = useCopy();
   const openFile = open ? (absolutePath: string) => open(absolutePath, () => void copy(path, { feedback: "toast" })) : undefined;
   return <PathText {...props} onOpen={props.onOpen ?? openFile} />;
@@ -778,9 +781,9 @@ function FileTitlePath(props: React.ComponentProps<typeof PathText>) {
 function ToolPreviewPath({ path, tokens }: { path: string; tokens: ExtendedThemeTokens }) {
   const preview = useContext(PreviewActionsContext);
   const chrome = useContext(PreviewChromeContext);
-  const open = useFilePreview({ tokens, variant: "document", metrics: { bodySize: blockProseBase(tokens.typography) } }, path);
+  const open = useFilePreview({ tokens }, path);
   const onOpen = open ? () => {
-    if (open(path) && chrome === "hover") preview?.close();
+    if (open(path, undefined, undefined, { surviveUnmount: chrome === "hover" }) && chrome === "hover") preview?.close();
   } : undefined;
   return <PreviewPath path={path} tokens={tokens} onOpen={onOpen} />;
 }
@@ -1073,7 +1076,7 @@ function CodeHeaderPath({
   onReveal?: () => void;
   hoverPreview?: boolean;
 }) {
-  const open = useFilePreview({ tokens, variant: "document", metrics: { bodySize: blockProseBase(tokens.typography) } });
+  const open = useFilePreview({ tokens });
   return (
     <View style={codeHeaderStyles.row}>
       <PathText
